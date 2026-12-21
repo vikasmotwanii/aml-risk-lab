@@ -12,8 +12,9 @@ An interactive Python dashboard that monitors fictional transactions, explains a
 
 | Feature | What it shows |
 |---|---|
-| Monitoring overview | Transaction count, volume, alert count and high-priority cases |
-| Review queue | Filter alerts by priority, status or customer/transaction ID |
+| Monitoring overview | KPI cards for monitored payments, volume, alerts and active high-priority cases |
+| Alert analytics | Daily activity, priority distribution, matching review signals and live session workflow status |
+| Review queue | Filter alerts by priority, status or customer/transaction ID; inspect scores and export matching records |
 | Case investigation | Inspect the transaction, KYC status, previous activity and scoring reasons |
 | Case review | Add fictional notes, change the status and download a CSV |
 
@@ -30,7 +31,7 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Open the local address displayed in the terminal. If your Mac uses `python3`, replace `python` with `python3`. The dashboard runs locally with Python, Pandas and Streamlit; no external database or API keys are required.
+Open the local address displayed in the terminal. If your Mac uses `python3`, replace `python` with `python3`. The dashboard runs locally with Python, Pandas, Streamlit and Altair; no external database or API keys are required.
 
 ## Project structure
 
@@ -39,7 +40,8 @@ Open the local address displayed in the terminal. If your Mac uses `python3`, re
 | `data.py` | Generates fictional customer and transaction data with Python |
 | `risk_rules.py` | Applies four explainable controls and calculates review scores |
 | `app.py` | Displays the Streamlit dashboard, filters and review workflow |
-| `requirements.txt` | Lists the two Python libraries used |
+| `.streamlit/config.toml` | Dashboard theme and visual styling |
+| `requirements.txt` | Lists the Python libraries used |
 | `tests/` | Checks the scoring logic and dashboard behavior |
 
 ## Understand the AML logic
@@ -63,7 +65,7 @@ Scores are summed and capped at 100. Low: 1–39; medium: 40–64; high: 65–10
 
 - **Python:** rule-based transaction assessment, reproducible data generation and automated testing.
 - **Pandas:** joining tables, filtering rows, grouping records and calculating totals.
-- **Streamlit:** building a dashboard directly in Python.
+- **Streamlit and Altair:** building a professional, interactive dashboard with Python-native data visualisations.
 - **Financial crime:** KYC, monitoring, review prioritisation and documenting decisions.
 
 ## Run the tests
@@ -72,7 +74,7 @@ Scores are summed and capped at 100. Low: 1–39; medium: 40–64; high: 65–10
 python -m unittest discover -s tests -v
 ```
 
-The tests cover individual signals, priority bands, historical data handling, reproducibility, and a dashboard review workflow.
+The tests cover individual signals, priority bands, historical data handling, reproducibility, chart rendering, empty filters and the dashboard review workflow.
 
 ## Limitations and next steps
 
