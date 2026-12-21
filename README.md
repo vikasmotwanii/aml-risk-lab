@@ -2,6 +2,8 @@
 
 **Financial Crime & AML Transaction Monitoring · Vikas Motwani**
 
+**Live dashboard:** [Launch AML Risk Lab](https://vikas-aml-risk-lab.streamlit.app/)
+
 An interactive Python dashboard that monitors fictional transactions, explains anti-money-laundering (AML) review signals, and helps an analyst prioritise cases. It combines finance and compliance concepts with Python data analysis.
 
 > Educational portfolio project. All customer records and payments are synthetic. A flagged transaction is a review prompt, not proof of money laundering.
