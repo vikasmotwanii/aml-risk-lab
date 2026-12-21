@@ -1,4 +1,4 @@
-"""A student-friendly Streamlit dashboard for fictional AML investigations."""
+"""A Streamlit dashboard for AML transaction monitoring and case review."""
 
 import pandas as pd
 import streamlit as st

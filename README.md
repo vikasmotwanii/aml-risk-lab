@@ -1,6 +1,6 @@
 # AML Risk Lab
 
-**A beginner-friendly financial crime analytics project · Vikas Motwani**
+**Financial Crime & AML Transaction Monitoring · Vikas Motwani**
 
 An interactive Python dashboard that monitors fictional transactions, explains anti-money-laundering (AML) review signals, and helps an analyst prioritise cases. It combines finance and compliance concepts with Python data analysis.
 
@@ -28,7 +28,7 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Open the local address displayed in the terminal. If your Mac uses `python3`, replace `python` with `python3`. No JavaScript, HTML, external database, API keys or real customer records are required.
+Open the local address displayed in the terminal. If your Mac uses `python3`, replace `python` with `python3`. The dashboard runs locally with Python, Pandas and Streamlit; no external database or API keys are required.
 
 ## Project structure
 
@@ -57,9 +57,9 @@ For example, a payment with missing purpose (+25) and incomplete counterparty de
 
 Scores are summed and capped at 100. Low: 1–39; medium: 40–64; high: 65–100. A score of zero means no example rule fired. The activity comparison uses prior customer transactions only, ordering same-day ties by synthetic transaction ID, and skips customers without sufficient history. These are educational choices, not regulatory thresholds, probabilities or validated criminal-risk estimates.
 
-## What I am learning
+## Skills demonstrated
 
-- **Python:** functions, conditions, loops, dictionaries and basic testing.
+- **Python:** rule-based transaction assessment, reproducible data generation and automated testing.
 - **Pandas:** joining tables, filtering rows, grouping records and calculating totals.
 - **Streamlit:** building a dashboard directly in Python.
 - **Financial crime:** KYC, monitoring, review prioritisation and documenting decisions.

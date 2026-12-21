@@ -1,4 +1,4 @@
-"""Four transparent review signals. This is a toy model, not an AML standard."""
+"""Explainable review signals for synthetic transaction monitoring."""
 
 from statistics import median
 

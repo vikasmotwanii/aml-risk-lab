@@ -1,4 +1,4 @@
-"""Small tests that are easy to read and run."""
+"""Unit tests for transaction monitoring rules and priority scoring."""
 
 import unittest
 from datetime import date
