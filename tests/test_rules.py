@@ -1,0 +1,65 @@
+"""Small tests that are easy to read and run."""
+
+import unittest
+from datetime import date
+
+import pandas as pd
+
+from data import generate_data
+from risk_rules import assess_transactions, risk_level
+
+
+class TestRiskRules(unittest.TestCase):
+    def setUp(self):
+        self.customers = pd.DataFrame([{
+            "customer_id": "C001", "customer_type": "Retail", "kyc_status": "Verified"
+        }])
+
+    def payment(self, i, amount=100, **changes):
+        return {
+            "transaction_id": f"T{i:03}",
+            "customer_id": "C001",
+            "date": date(2027, 3, i),
+            "amount_eur": amount,
+            "channel": "Transfer",
+            "payment_purpose_complete": True,
+            "counterparty_complete": True,
+        } | changes
+
+    def test_normal_transaction_has_zero_score(self):
+        result = assess_transactions(self.customers, pd.DataFrame([self.payment(1)]))
+        self.assertEqual(result.iloc[0]["risk_score"], 0)
+
+    def test_score_explains_missing_fields(self):
+        self.customers.loc[0, "kyc_status"] = "Pending"
+        row = self.payment(1, payment_purpose_complete=False, counterparty_complete=False)
+        result = assess_transactions(self.customers, pd.DataFrame([row])).iloc[0]
+        self.assertEqual(result["risk_score"], 75)
+        self.assertEqual(result["risk_level"], "High")
+        self.assertIn("Missing payment purpose", result["reasons"])
+
+    def test_unusual_amount_uses_earlier_history(self):
+        rows = [self.payment(i) for i in range(1, 6)] + [self.payment(6, 500)]
+        result = assess_transactions(self.customers, pd.DataFrame(rows))
+        self.assertEqual(result.iloc[-1]["prior_median_eur"], 100)
+        self.assertEqual(result.iloc[-1]["risk_score"], 40)
+
+    def test_insufficient_history_is_not_flagged_for_amount(self):
+        result = assess_transactions(self.customers, pd.DataFrame([self.payment(1, 50000)]))
+        self.assertEqual(result.iloc[0]["risk_score"], 0)
+
+    def test_priority_bands(self):
+        self.assertEqual([risk_level(x) for x in [0, 25, 40, 65]], ["No alert", "Low", "Medium", "High"])
+
+    def test_dataset_reproducibility(self):
+        customers, transactions = generate_data()
+        self.assertEqual(len(customers), 120)
+        self.assertEqual(len(transactions), 1200)
+        self.assertTrue(transactions.equals(generate_data()[1]))
+        result = assess_transactions(customers, transactions)
+        self.assertTrue(result["risk_score"].between(0, 100).all())
+        self.assertEqual(len(result), len(transactions))
+
+
+if __name__ == "__main__":
+    unittest.main()

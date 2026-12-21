@@ -1,0 +1,30 @@
+"""Test the Streamlit app without manually opening a browser."""
+
+import unittest
+from pathlib import Path
+from streamlit.testing.v1 import AppTest
+
+
+class TestDashboard(unittest.TestCase):
+    def test_dashboard_and_review_workflow(self):
+        app_path = Path(__file__).resolve().parents[1] / "app.py"
+        app = AppTest.from_file(str(app_path), default_timeout=20).run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.metric[0].value, "1,200")
+        self.assertEqual(app.metric[2].value, "195")
+
+        # Select high-priority cases.
+        app.multiselect[0].set_value(["High"]).run()
+        self.assertEqual(len(app.dataframe[0].value), 5)
+
+        # Change the selected case's status and verify the status filter.
+        app.selectbox[2].set_value("In review")
+        app.text_area[0].set_value("Fictional test: request payment evidence.")
+        app.button[0].click().run()
+        self.assertFalse(app.exception)
+        app.selectbox[0].set_value("In review").run()
+        self.assertEqual(len(app.dataframe[0].value), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
