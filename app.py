@@ -79,6 +79,17 @@ def export_csv(table):
     return safe.to_csv(index=False).encode("utf-8")
 
 
+def prior_customer_activity(transactions, case):
+    """Return only this customer's payments before the selected transaction."""
+    earlier = (transactions["date"] < case["date"]) | (
+        (transactions["date"] == case["date"])
+        & (transactions["transaction_id"] < case["transaction_id"])
+    )
+    return transactions.loc[
+        (transactions["customer_id"] == case["customer_id"]) & earlier
+    ].sort_values(["date", "transaction_id"], ascending=False)
+
+
 def chart_style(chart):
     """Shared chart formatting for clear, consistent visualisations."""
     return (
@@ -303,6 +314,29 @@ with review_queue:
                 st.markdown("**Why it was flagged**")
                 for reason in case["reasons"].split("; "):
                     st.write(f"• {reason} (+{WEIGHTS[reason]} points)")
+
+        with st.expander("Prior customer transaction history"):
+            st.caption("Earlier fictional payments only, using the same ordering as the scoring rules.")
+            history = prior_customer_activity(transactions, case)
+            if history.empty:
+                st.info("No earlier transactions are available for this customer.")
+            else:
+                history_cols = st.columns(3)
+                history_cols[0].metric("Earlier payments", len(history))
+                history_cols[1].metric("Earlier payment volume", f"€{history['amount_eur'].sum():,.2f}")
+                history_cols[2].metric("Earlier review alerts", int((history["risk_score"] > 0).sum()))
+                st.dataframe(
+                    history[["transaction_id", "date", "amount_eur", "channel", "risk_level"]],
+                    hide_index=True,
+                    width="stretch",
+                    column_config={
+                        "transaction_id": "Transaction",
+                        "date": st.column_config.DateColumn("Date", format="DD MMM YYYY"),
+                        "amount_eur": st.column_config.NumberColumn("Amount (€)", format="localized"),
+                        "channel": "Payment channel",
+                        "risk_level": "Review priority",
+                    },
+                )
 
         with st.form(key=f"review_{selected_id}"):
             st.markdown("### Record review")
