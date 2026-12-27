@@ -1,4 +1,4 @@
-"""Generate fictional customers and payments for our AML portfolio project."""
+"""Generate synthetic customer profiles and payment records for AML monitoring."""
 
 import random
 from datetime import date, timedelta
@@ -7,7 +7,12 @@ import pandas as pd
 
 
 def generate_data(seed=42, customer_count=120, transaction_count=1200):
-    """Return two tables. A fixed seed makes the demonstration reproducible."""
+    """Return customer and transaction DataFrames for the March 2027 simulation.
+
+    The seed controls all random choices so identical inputs generate identical
+    records. The data is fictional and must not be used as evidence of actual
+    customer behaviour or financial crime.
+    """
     random_generator = random.Random(seed)
 
     customers = []
