@@ -11,14 +11,14 @@ class TestDashboard(unittest.TestCase):
         app = AppTest.from_file(str(app_path), default_timeout=20).run()
         self.assertFalse(app.exception)
         self.assertEqual(app.metric[0].value, "10,000")
-        self.assertEqual(app.metric[2].value, "1,764")
-        self.assertEqual(app.metric[3].value, "41")
+        self.assertEqual(app.metric[2].value, "1,871")
+        self.assertEqual(app.metric[3].value, "49")
         self.assertEqual(len(app.get("vega_lite_chart")), 4)
         self.assertEqual([tab.label for tab in app.tabs], ["Monitoring overview", "Review queue", "Methodology & data"])
 
         # Select high-priority cases.
         app.multiselect[0].set_value(["High"]).run()
-        self.assertEqual(len(app.dataframe[0].value), 41)
+        self.assertEqual(len(app.dataframe[0].value), 49)
 
         # Change the selected case's status and verify the status filter.
         app.selectbox[2].set_value("In review")

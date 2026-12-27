@@ -20,7 +20,7 @@ An interactive Python dashboard that monitors fictional transactions, explains a
 
 ### Demo results
 
-The default dataset (fixed random seed) contains **120 fictional customers**, **10,000 transactions** and approximately **€31.43 million** in payment volume. Using the four example review rules, it produces **1,764 alerts**: 1,385 low, 338 medium and 41 high priority. These are simulation results, not estimates of actual crime.
+The default dataset (fixed random seed) contains **500 fictional customers**, **10,000 transactions** and approximately **€32.98 million** in payment volume. Using the four example review rules, it produces **1,871 alerts**: 1,509 low, 313 medium and 49 high priority. These are simulation results, not estimates of actual crime.
 
 ## How to run it
 

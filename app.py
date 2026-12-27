@@ -4,7 +4,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from data import DEFAULT_TRANSACTION_COUNT, generate_data
+from data import DEFAULT_CUSTOMER_COUNT, DEFAULT_TRANSACTION_COUNT, generate_data
 from risk_rules import WEIGHTS, assess_transactions
 
 st.set_page_config(page_title="AML Risk Lab", page_icon="🔎", layout="wide")
@@ -63,9 +63,9 @@ MUTED = "#63788B"
 
 
 @st.cache_data
-def load_data(transaction_count):
+def load_data(customer_count, transaction_count):
     """Generate the same fictional dataset and apply the existing rules."""
-    customers, transactions = generate_data(transaction_count=transaction_count)
+    customers, transactions = generate_data(customer_count=customer_count, transaction_count=transaction_count)
     return customers, assess_transactions(customers, transactions)
 
 
@@ -164,12 +164,14 @@ def horizontal_chart(table, label, value, order, colors):
     return chart_style((bars + labels).properties(height=154, padding={"right": 22, "left": 2, "top": 4, "bottom": 4}))
 
 
-customers, transactions = load_data(DEFAULT_TRANSACTION_COUNT)
+customers, transactions = load_data(DEFAULT_CUSTOMER_COUNT, DEFAULT_TRANSACTION_COUNT)
 alerts = transactions[transactions["risk_score"] > 0].copy()
 
 # Review status is stored only for the current browser session.
-if "reviews" not in st.session_state:
+dataset_key = (DEFAULT_CUSTOMER_COUNT, DEFAULT_TRANSACTION_COUNT)
+if "reviews" not in st.session_state or st.session_state.get("review_dataset") != dataset_key:
     st.session_state.reviews = {}
+    st.session_state.review_dataset = dataset_key
 
 alerts["status"] = alerts["transaction_id"].map(
     lambda tx_id: st.session_state.reviews.get(tx_id, {}).get("status", "Open")
