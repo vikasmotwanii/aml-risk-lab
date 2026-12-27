@@ -54,8 +54,10 @@ class TestRiskRules(unittest.TestCase):
     def test_dataset_reproducibility(self):
         customers, transactions = generate_data()
         self.assertEqual(len(customers), 120)
-        self.assertEqual(len(transactions), 1200)
+        self.assertEqual(len(transactions), 10000)
         self.assertTrue(transactions.equals(generate_data()[1]))
+        self.assertTrue(transactions["transaction_id"].is_unique)
+        self.assertEqual(len(generate_data(transaction_count=1200)[1]), 1200)
         result = assess_transactions(customers, transactions)
         self.assertTrue(result["risk_score"].between(0, 100).all())
         self.assertEqual(len(result), len(transactions))

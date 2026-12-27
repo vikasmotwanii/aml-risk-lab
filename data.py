@@ -6,7 +6,10 @@ from datetime import date, timedelta
 import pandas as pd
 
 
-def generate_data(seed=42, customer_count=120, transaction_count=1200):
+DEFAULT_TRANSACTION_COUNT = 10000
+
+
+def generate_data(seed=42, customer_count=120, transaction_count=DEFAULT_TRANSACTION_COUNT):
     """Return customer and transaction DataFrames for the March 2027 simulation.
 
     The seed controls all random choices so identical inputs generate identical
