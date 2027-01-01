@@ -14,11 +14,12 @@ class TestDashboard(unittest.TestCase):
         self.assertEqual(app.metric[2].value, "1,871")
         self.assertEqual(app.metric[3].value, "49")
         self.assertEqual(len(app.get("vega_lite_chart")), 4)
+        self.assertEqual(int(app.dataframe[0].value["active_alerts"].sum()), 1871)
         self.assertEqual([tab.label for tab in app.tabs], ["Monitoring overview", "Review queue", "Methodology & data"])
 
         # Select high-priority cases.
         app.multiselect[0].set_value(["High"]).run()
-        self.assertEqual(len(app.dataframe[0].value), 49)
+        self.assertEqual(len(app.dataframe[1].value), 49)
 
         # Change the selected case's status and verify the status filter.
         app.selectbox[2].set_value("In review")
@@ -26,12 +27,12 @@ class TestDashboard(unittest.TestCase):
         app.button[0].click().run()
         self.assertFalse(app.exception)
         app.selectbox[0].set_value("In review").run()
-        self.assertEqual(len(app.dataframe[0].value), 1)
+        self.assertEqual(len(app.dataframe[1].value), 1)
 
         # A filter with no matching cases still renders without errors.
         app.text_input[0].set_value("NOT_A_CUSTOMER").run()
         self.assertFalse(app.exception)
-        self.assertTrue(app.dataframe[0].value.empty)
+        self.assertTrue(app.dataframe[1].value.empty)
 
 
 if __name__ == "__main__":

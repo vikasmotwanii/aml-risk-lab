@@ -14,6 +14,7 @@ An interactive Python dashboard that monitors fictional transactions, explains a
 |---|---|
 | Monitoring overview | KPI cards for monitored payments, volume, alerts and active high-priority cases |
 | Alert analytics | Daily activity, priority distribution, matching review signals and live session workflow status |
+| Customer alert summary | Group active alerts by customer and export a prioritised list for review |
 | Review queue | Filter alerts by priority, status or customer/transaction ID; inspect scores and export matching records |
 | Case investigation | Inspect the transaction, KYC status, previous activity and scoring reasons |
 | Case review | Add fictional notes, change the status and download a CSV |
@@ -80,4 +81,4 @@ The tests cover individual signals, priority bands, historical data handling, re
 
 The project uses synthetic data, period-level KYC snapshots and simple fixed scores. It does not perform sanctions screening, real identity verification or regulatory reporting. Review notes are saved only in the current Streamlit session; never enter real personal data. A real monitoring system requires verified data, governed controls, calibration, security, audit logs and human oversight.
 
-Future improvements: customer-level case grouping, better historical features, a permanent decision log and improved evaluation on labeled synthetic scenarios.
+Future improvements: better historical features, a permanent decision log and improved evaluation on labeled synthetic scenarios.

@@ -6,7 +6,7 @@ from datetime import date
 import pandas as pd
 
 from data import generate_data
-from risk_rules import assess_transactions, risk_level
+from risk_rules import assess_transactions, customer_alert_summary, risk_level
 
 
 class TestRiskRules(unittest.TestCase):
@@ -50,6 +50,19 @@ class TestRiskRules(unittest.TestCase):
 
     def test_priority_bands(self):
         self.assertEqual([risk_level(x) for x in [0, 25, 40, 65]], ["No alert", "Low", "Medium", "High"])
+
+    def test_customer_summary_excludes_closed_alerts(self):
+        rows = [self.payment(1, payment_purpose_complete=False),
+                self.payment(2, payment_purpose_complete=False, counterparty_complete=False),
+                self.payment(3, payment_purpose_complete=False)]
+        alerts = assess_transactions(self.customers, pd.DataFrame(rows))
+        alerts["status"] = ["Open", "In review", "Closed"]
+        summary = customer_alert_summary(alerts)
+        self.assertEqual(len(summary), 1)
+        self.assertEqual(summary.iloc[0]["active_alerts"], 2)
+        self.assertEqual(summary.iloc[0]["flagged_volume_eur"], 200)
+        self.assertEqual(summary.iloc[0]["highest_score"], 50)
+        self.assertTrue(customer_alert_summary(alerts.assign(status="Closed")).empty)
 
     def test_dataset_reproducibility(self):
         customers, transactions = generate_data()

@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from data import DEFAULT_CUSTOMER_COUNT, DEFAULT_TRANSACTION_COUNT, generate_data
-from risk_rules import WEIGHTS, assess_transactions
+from risk_rules import WEIGHTS, assess_transactions, customer_alert_summary
 
 st.set_page_config(page_title="AML Risk Lab", page_icon="🔎", layout="wide")
 
@@ -244,6 +244,27 @@ with overview:
             st.caption("Current review status in this session")
             statuses = alerts["status"].value_counts().reindex(STATUSES, fill_value=0).rename_axis("Status").reset_index(name="Cases")
             st.altair_chart(horizontal_chart(statuses, "Status", "Cases", STATUSES, STATUS_COLORS), width="stretch", theme=None)
+
+    st.subheader("Customer alert summary", anchor=False)
+    customer_summary = customer_alert_summary(alerts)
+    st.caption(
+        f"{len(customer_summary):,} customers have active alerts. "
+        "Sorted by high-priority alerts, then total active alerts."
+    )
+    st.dataframe(
+        customer_summary, hide_index=True, width="stretch", height=320,
+        column_config={
+            "customer_id": "Customer",
+            "customer_type": "Customer type",
+            "kyc_status": "KYC status",
+            "active_alerts": "Active alerts",
+            "high_priority": "High priority",
+            "flagged_volume_eur": st.column_config.NumberColumn("Flagged volume (€)", format="€%.2f"),
+            "highest_score": "Highest score",
+        },
+    )
+    st.download_button("Download customer summary (CSV)", export_csv(customer_summary),
+                       "aml_customer_summary.csv", "text/csv")
 
 with review_queue:
     st.subheader("Review queue", anchor=False)

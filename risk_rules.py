@@ -67,3 +67,21 @@ def assess_transactions(customers, transactions):
         previous_amounts.append(row["amount_eur"])
 
     return pd.DataFrame(results)
+
+
+def customer_alert_summary(alerts):
+    """Summarise active review alerts by customer, not criminal risk."""
+    active = alerts.loc[alerts["status"] != "Closed"].copy()
+    active["high_priority"] = active["risk_level"].eq("High").astype(int)
+    summary = active.groupby(
+        ["customer_id", "customer_type", "kyc_status"], as_index=False
+    ).agg(
+        active_alerts=("transaction_id", "size"),
+        high_priority=("high_priority", "sum"),
+        flagged_volume_eur=("amount_eur", "sum"),
+        highest_score=("risk_score", "max"),
+    )
+    return summary.sort_values(
+        ["high_priority", "active_alerts", "highest_score", "customer_id"],
+        ascending=[False, False, False, True],
+    ).reset_index(drop=True)
